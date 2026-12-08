@@ -1,3 +1,17 @@
 (()=>{'use strict';const S={"remediate":"-- Umbra v0.1.0 · policy excerpt\npolicy JanelaAutorizada(p: Proposta) -> Bool =\n  match p {\n    Reservar { opcao } => s.member(\"opcoes_autorizadas\", opcao),\n    Passar => true,\n  }\n\n","rollout":"-- Umbra v0.1.0 · timeout handler\n  handle timeout_unknown(p: own Pending[_]) -> Text {\n    -- O registrador opaco só confirma pela resposta original.\n    -- O runtime transfere a chave quando a confirmação se perde.\n    reconcile p fuel 1 else {\n      transfer p\n      \"pendente\"\n    }\n  }\n","checks":"git clone --branch v0.1.0-experimental https://github.com/Antoniorjr4/Aletheia\ncd Aletheia\ndemos/rodar.sh"};
 function start(){let pre=document.getElementById('home-code');if(pre)pre.innerHTML=window.Aletheia.highlight(S.remediate);document.querySelectorAll('.sample-tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.sample-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');pre.innerHTML=window.Aletheia.highlight(S[btn.dataset.sample]||'')}));const stages=[['SYNTAX','stage0Title','stage0Description','.ath → AST'],['E0–E6','stage1Title','stage1Description','Γ; pc ⊢ e : τ'],['GRAMMAR','stage2Title','stage2Description','τ → JSON / GBNF'],['RUNTIME','stage3Title','stage3Description','ARX ↔ Python'],['EVIDENCE','stage4Title','stage4Description','Lean × ARX × Py']];const setStage=n=>{const s=stages[n];if(!s)return;document.querySelectorAll('.arch-node').forEach((b,i)=>{b.classList.toggle('active',i===n);b.setAttribute('aria-selected',String(i===n))});const a=document.getElementById('arch-label'),b=document.getElementById('arch-heading'),c=document.getElementById('arch-description'),d=document.getElementById('arch-code-tag');if(a)a.textContent=`STAGE 0${n+1} / ${s[0]}`;if(b)b.textContent=window.Aletheia.t(s[1]);if(c)c.textContent=window.Aletheia.t(s[2]);if(d)d.textContent=s[3]};document.querySelectorAll('.arch-node').forEach(x=>x.addEventListener('click',()=>setStage(Number(x.dataset.stage))));document.addEventListener('aletheia:locale',()=>{const n=Array.from(document.querySelectorAll('.arch-node')).findIndex(x=>x.classList.contains('active'));setStage(n>=0?n:0)});setStage(0)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
+
+;(function initContraprova(doc){
+ const buttons=Array.from(doc.querySelectorAll('[data-cp-value]'));
+ const output=doc.getElementById('cp-outcome');
+ if(!output||!buttons.length)return;
+ const messages={
+  en:{'5':'Channel A fits this hypothetical witness; channel B is contradicted.','8':'Channel B fits this hypothetical witness; channel A is contradicted.',other:'Neither displayed recipe fits this hypothetical witness. Search for other admissible recipes or retain the publication.'},
+  pt:{'5':'O canal A satisfaz esta testemunha hipotética; o canal B é contradito.','8':'O canal B satisfaz esta testemunha hipotética; o canal A é contradito.',other:'Nenhuma das duas receitas exibidas satisfaz esta testemunha hipotética. Busque outras receitas admissíveis ou retenha a publicação.'}
+ };
+ let selected=null;
+ const render=()=>{if(selected!==null)output.textContent=(messages[doc.documentElement.lang]||messages.en)[selected];};
+ buttons.forEach(button=>button.addEventListener('click',()=>{selected=button.dataset.cpValue;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));render();}));
+ doc.addEventListener('aletheia:locale',render);
+})(document);
